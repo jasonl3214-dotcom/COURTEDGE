@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CourtEdge — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #04060e; --card: #090d18; --card2: #0e1320; --surface: #141b28;
+    --electric: #00d4ff; --gold: #ffaa00; --green: #00e59b; --red: #ff4560;
+    --purple: #a855f7; --gray: #64748b; --muted: #2a3347; --light: #e2e8f4;
+    --border: rgba(255,255,255,0.06);
+  }
+  body { background: var(--bg); color: var(--light); font-family: 'Outfit', sans-serif; min-height: 100vh; padding-bottom: 80px; }
+
+  /* ── LOGIN ── */
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    background: var(--card); border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 20px; padding: 40px; width: 100%; max-width: 380px; text-align: center;
+  }
+  .login-logo { font-family: 'Bebas Neue', sans-serif; font-size: 30px; color: #fff; letter-spacing: 2px; margin-bottom: 4px; }
+  .login-logo em { color: var(--electric); font-style: normal; }
+  .login-sub { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; margin-bottom: 32px; }
+  .login-input {
+    width: 100%; background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; color: var(--light); font-family: 'Outfit', sans-serif; font-size: 15px;
+    outline: none; margin-bottom: 12px; transition: border-color 0.2s; text-align: center; letter-spacing: 3px;
+  }
+  .login-input:focus { border-color: var(--electric); }
+  .login-btn {
+    width: 100%; background: var(--electric); color: var(--bg); border: none;
+    border-radius: 10px; padding: 13px; font-family: 'Outfit', sans-serif;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .login-btn:hover { background: #fff; }
+  .login-error { color: var(--red); font-size: 12px; margin-top: 10px; font-family: 'DM Mono', monospace; display: none; }
+  .login-hint { font-size: 11px; color: var(--muted); margin-top: 16px; line-height: 1.6; }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: #fff; }
+  .logo em { color: var(--electric); font-style: normal; }
+  .logo small { font-family: 'Outfit', sans-serif; font-size: 11px; color: var(--red); font-weight: 600; margin-left: 8px; background: rgba(255,69,96,0.1); border: 1px solid rgba(255,69,96,0.2); padding: 2px 8px; border-radius: 4px; }
+  .header-right { display: flex; gap: 10px; align-items: center; }
+  .btn { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 13px; padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--electric); color: var(--bg); }
+  .btn-primary:hover { background: #fff; }
+  .btn-ghost { background: transparent; color: var(--light); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+  .btn-danger { background: rgba(255,69,96,0.1); color: var(--red); border: 1px solid rgba(255,69,96,0.2); }
+  .btn-danger:hover { background: rgba(255,69,96,0.2); }
+  .btn-success { background: rgba(0,229,155,0.1); color: var(--green); border: 1px solid rgba(0,229,155,0.25); }
+  .btn-success:hover { background: rgba(0,229,155,0.2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── MAIN ── */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--electric); text-transform: uppercase; margin-bottom: 6px; }
+  .sec-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: #fff; margin-bottom: 16px; }
+  .sec-title span { color: var(--gold); }
+  .divider { height: 1px; background: var(--border); margin: 8px 0 28px; }
+
+  /* ── QUICK STATS ── */
+  .quick-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 28px; }
+  .qs-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+  .qs-val { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; color: #fff; }
+  .qs-lbl { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px; color: var(--gray); text-transform: uppercase; margin-top: 4px; }
+
+  /* ── TWO COL ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; margin-bottom: 28px; }
+  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── PANEL ── */
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+  .panel-head {
+    padding: 15px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .panel-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: #fff; letter-spacing: 1px; }
+  .panel-title span { color: var(--electric); }
+  .panel-body { padding: 22px; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; margin-bottom: 6px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--card2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 14px; color: var(--light); font-family: 'Outfit', sans-serif; font-size: 14px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--electric); }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--muted); }
+  .form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  /* ── AI GENERATE ── */
+  .ai-section {
+    background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 14px; padding: 20px; margin-bottom: 20px;
+  }
+  .ai-section-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--electric); margin-bottom: 8px; }
+  .ai-section-sub { font-size: 12px; color: var(--gray); margin-bottom: 16px; line-height: 1.6; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.5px; }
+  .ai-result {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; font-size: 13px; color: var(--light); line-height: 1.7;
+    display: none; margin-top: 12px; white-space: pre-wrap; font-family: 'DM Mono', monospace; font-size: 12px;
+  }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--electric); border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── PENDING PICKS ── */
+  .pick-item {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; margin-bottom: 12px; transition: border-color 0.2s;
+  }
+  .pick-item:hover { border-color: rgba(255,255,255,0.1); }
+  .pick-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pick-matchup { font-size: 16px; font-weight: 700; color: #fff; }
+  .pick-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gray); margin-bottom: 8px; }
+  .pick-analysis { font-size: 13px; color: var(--gray); line-height: 1.6; margin-bottom: 12px; font-style: italic; }
+  .pick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ── PUBLISHED PICKS ── */
+  .pub-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap;
+  }
+  .pub-item:last-child { border-bottom: none; }
+  .pub-info { flex: 1; }
+  .pub-matchup { font-size: 14px; font-weight: 600; color: #fff; }
+  .pub-pick { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--electric); }
+  .pub-date { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+  .result-select {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; color: var(--light); font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 1px; outline: none; cursor: pointer;
+  }
+  .badge { display: inline-block; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1px; padding: 3px 10px; border-radius: 100px; border: 1px solid; text-transform: uppercase; }
+  .badge-win     { color: var(--green); border-color: rgba(0,229,155,0.35); background: rgba(0,229,155,0.08); }
+  .badge-loss    { color: var(--red);   border-color: rgba(255,69,96,0.3);  background: rgba(255,69,96,0.07); }
+  .badge-push    { color: var(--gold);  border-color: rgba(255,170,0,0.35); background: rgba(255,170,0,0.08); }
+  .badge-pending { color: var(--electric); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.07); }
+
+  /* ── EXPORT ── */
+  .export-box {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-top: 16px;
+  }
+  .export-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; margin-bottom: 10px; }
+  .code-block {
+    background: #020408; border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--green);
+    white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow-y: auto;
+    line-height: 1.6;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 22px; font-size: 13px; color: var(--light);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5); transition: transform 0.3s ease; z-index: 999; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-up { animation: fadeUp 0.3s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">COURT<em>EDGE</em></div>
+    <div class="login-sub">// Admin Access Only</div>
+    <input class="login-input" type="password" id="loginInput" placeholder="Enter password" autocomplete="current-password"/>
+    <button class="login-btn" onclick="doLogin()">Enter Admin Panel</button>
+    <div class="login-error" id="loginError">Incorrect password. Try again.</div>
+    <div class="login-hint">Change the password in the code before deploying.<br/>Default: <strong>courtedge2025</strong></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" style="display:none">
+
+<header>
+  <div class="logo">COURT<em>EDGE</em><small>ADMIN</small></div>
+  <div class="header-right">
+    <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gray)" id="adminDate"></span>
+    <button class="btn btn-ghost" onclick="exportPicks()">↓ Export Picks</button>
+    <button class="btn btn-danger" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- QUICK STATS -->
+  <div class="eyebrow">// Dashboard</div>
+  <div class="sec-title">ADMIN <span>OVERVIEW</span></div>
+  <div class="quick-stats">
+    <div class="qs-card">
+      <div class="qs-val" id="qsTotal" style="color:var(--electric)">0</div>
+      <div class="qs-lbl">Total Picks</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-val" id="qsPending" style="color:var(--gold)">0</div>
+      <div class="qs-lbl">Pending Results</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-val" id="qsWins" style="color:var(--green)">0</div>
+      <div class="qs-lbl">Wins</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-val" id="qsLosses" style="color:var(--red)">0</div>
+      <div class="qs-lbl">Losses</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-val" id="qsWinRate" style="color:var(--gold)">—</div>
+      <div class="qs-lbl">Win Rate</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-val" id="qsDraft">0</div>
+      <div class="qs-lbl">Drafts Queued</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- AI GENERATE + ADD PICK -->
+  <div class="two-col">
+
+    <!-- LEFT: ADD / EDIT PICK -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">ADD <span>PICK</span></div>
+      </div>
+      <div class="panel-body">
+
+        <!-- AI GENERATE -->
+        <div class="ai-section">
+          <div class="ai-section-title">⚡ AI Pick Generator</div>
+          <div class="ai-section-sub">// Enter a matchup and let AI suggest a pick with analysis. Review and edit before publishing.</div>
+          <div class="form-row">
+            <div class="form-group" style="margin:0">
+              <input class="form-input" id="aiMatchup" placeholder="e.g. LAL @ BOS"/>
+            </div>
+            <div class="form-group" style="margin:0">
+              <input class="form-input" id="aiDate" type="date"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="aiGenBtn" onclick="generateAIPick()" style="margin-top:12px;width:100%">🤖 Generate AI Pick</button>
+          <div class="ai-result" id="aiResult"></div>
+          <button class="btn btn-ghost" id="useAiBtn" onclick="useAIPick()" style="margin-top:10px;width:100%;display:none">↓ Use This Pick</button>
+        </div>
+
+        <!-- MANUAL FORM -->
+        <div class="form-group">
+          <label class="form-label">Matchup</label>
+          <input class="form-input" id="fMatchup" placeholder="e.g. LAL @ BOS"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Pick</label>
+            <input class="form-input" id="fPick" placeholder="BOS -3.5"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Odds</label>
+            <input class="form-input" id="fOdds" placeholder="-110"/>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">Units</label>
+            <input class="form-input" id="fUnits" type="number" min="0.5" step="0.5" value="1"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confidence</label>
+            <select class="form-select" id="fConf">
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM" selected>MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input class="form-input" id="fDate" type="date"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">AI Analysis / Reasoning</label>
+          <textarea class="form-textarea" id="fAnalysis" placeholder="Why do you like this pick? AI reasoning goes here..."></textarea>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" onclick="saveDraft()" style="flex:1">Save as Draft</button>
+          <button class="btn btn-success" onclick="publishPick()" style="flex:1">✅ Publish Pick</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: PUBLISHED PICKS + UPDATE RESULTS -->
+    <div>
+      <!-- DRAFTS -->
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-head">
+          <div class="panel-title">DRAFTS <span>QUEUE</span></div>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gray)" id="draftCount">0 drafts</span>
+        </div>
+        <div id="draftsList" style="padding:8px">
+          <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No drafts saved.</div>
+        </div>
+      </div>
+
+      <!-- UPDATE RESULTS -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">UPDATE <span>RESULTS</span></div>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gray)" id="pendingCount">0 pending</span>
+        </div>
+        <div id="pendingList">
+          <div style="text-align:center;padding:32px;color:var(--muted);font-size:13px">No pending picks.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EXPORT SECTION -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">EXPORT <span>PICKS DATA</span></div>
+      <button class="btn btn-primary" onclick="exportPicks()">↓ Copy JSON</button>
+    </div>
+    <div class="panel-body">
+      <p style="font-size:13px;color:var(--gray);margin-bottom:14px;line-height:1.6">
+        When you add or update picks, copy the JSON below and paste it into the <code style="background:var(--card2);padding:2px 6px;border-radius:4px;font-family:'DM Mono',monospace;font-size:12px">PICKS</code> array in <code style="background:var(--card2);padding:2px 6px;border-radius:4px;font-family:'DM Mono',monospace;font-size:12px">courtedge_picks_history.html</code> to keep the public page updated.
+      </p>
+      <div class="export-title">Current Picks JSON</div>
+      <div class="code-block" id="exportCode">// Click "Export Picks" to generate</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── PASSWORD ──
+const ADMIN_PASSWORD = "courtedge2025"; // Change this before deploying!
+
+function doLogin() {
+  const val = document.getElementById("loginInput").value;
+  if (val === ADMIN_PASSWORD) {
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+    init();
+  } else {
+    document.getElementById("loginError").style.display = "block";
+    document.getElementById("loginInput").value = "";
+    document.getElementById("loginInput").style.borderColor = "var(--red)";
+    setTimeout(() => document.getElementById("loginInput").style.borderColor = "", 1500);
+  }
+}
+
+function logout() {
+  document.getElementById("loginScreen").style.display = "flex";
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("loginInput").value = "";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("loginInput").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+  document.getElementById("aiMatchup").addEventListener("keydown", e => { if (e.key === "Enter") generateAIPick(); });
+});
+
+// ── STORAGE ──
+function loadPicks() { try { return JSON.parse(localStorage.getItem("ce_admin_picks") || "[]"); } catch(e) { return []; } }
+function loadDrafts() { try { return JSON.parse(localStorage.getItem("ce_admin_drafts") || "[]"); } catch(e) { return []; } }
+function savePicks(p) { localStorage.setItem("ce_admin_picks", JSON.stringify(p)); }
+function saveDrafts(d) { localStorage.setItem("ce_admin_drafts", JSON.stringify(d)); }
+
+let picks = [];
+let drafts = [];
+let aiPickData = null;
+
+function init() {
+  picks  = loadPicks();
+  drafts = loadDrafts();
+  document.getElementById("fDate").value = new Date().toISOString().split("T")[0];
+  document.getElementById("aiDate").value = new Date().toISOString().split("T")[0];
+  document.getElementById("adminDate").textContent = new Date().toLocaleDateString("en-US", {weekday:"long",month:"long",day:"numeric"}).toUpperCase();
+  render();
+}
+
+// ── AI GENERATE ──
+async function generateAIPick() {
+  const matchup = document.getElementById("aiMatchup").value.trim();
+  const date    = document.getElementById("aiDate").value;
+  if (!matchup) { showToast("⚠️ Enter a matchup first"); return; }
+
+  const btn = document.getElementById("aiGenBtn");
+  const result = document.getElementById("aiResult");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Generating...';
+  result.style.display = "block";
+  result.textContent = "⚡ AI is analyzing the matchup...";
+  document.getElementById("useAiBtn").style.display = "none";
+  aiPickData = null;
+
+  try {
+    const prompt = `You are a sports betting analyst for CourtEdge, an AI-powered NBA picks service.
+
+Analyze this NBA matchup for ${date}: ${matchup}
+
+Search the web for current odds, recent team form, injuries, and head-to-head data.
+
+Return ONLY a JSON object (no markdown, no explanation) with this exact structure:
+{
+  "matchup": "${matchup}",
+  "pick": "TEAM +/-SPREAD",
+  "odds": "-110",
+  "units": 1,
+  "confidence": "HIGH|MEDIUM|LOW",
+  "analysis": "2-3 sentence plain-English reasoning for the pick"
+}`;
+
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 800,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    let text = data.content.filter(b => b.type === "text").map(b => b.text).join("");
+    text = text.replace(/```json|```/g, "").trim();
+    const start = text.indexOf("{"); const end = text.lastIndexOf("}");
+    if (start === -1) throw new Error("No JSON returned");
+    const parsed = JSON.parse(text.slice(start, end+1));
+    aiPickData = { ...parsed, date };
+    result.textContent = JSON.stringify(parsed, null, 2);
+    document.getElementById("useAiBtn").style.display = "block";
+  } catch(e) {
+    result.textContent = "Error: " + e.message + "\n\nYou can still fill in the form manually below.";
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = "🤖 Generate AI Pick";
+}
+
+function useAIPick() {
+  if (!aiPickData) return;
+  document.getElementById("fMatchup").value  = aiPickData.matchup  || "";
+  document.getElementById("fPick").value     = aiPickData.pick     || "";
+  document.getElementById("fOdds").value     = aiPickData.odds     || "-110";
+  document.getElementById("fUnits").value    = aiPickData.units    || 1;
+  document.getElementById("fConf").value     = aiPickData.confidence || "MEDIUM";
+  document.getElementById("fAnalysis").value = aiPickData.analysis  || "";
+  document.getElementById("fDate").value     = aiPickData.date      || new Date().toISOString().split("T")[0];
+  showToast("✅ Pick loaded into form — review and publish!");
+}
+
+// ── PUBLISH ──
+function publishPick() {
+  const matchup  = document.getElementById("fMatchup").value.trim();
+  const pick     = document.getElementById("fPick").value.trim();
+  const odds     = document.getElementById("fOdds").value.trim();
+  const units    = parseFloat(document.getElementById("fUnits").value) || 1;
+  const conf     = document.getElementById("fConf").value;
+  const date     = document.getElementById("fDate").value;
+  const analysis = document.getElementById("fAnalysis").value.trim();
+
+  if (!matchup || !pick) { showToast("⚠️ Matchup and Pick are required"); return; }
+
+  const p = { id: Date.now(), date, matchup, pick, odds, units, conf, result: "PENDING", analysis };
+  picks.unshift(p);
+  savePicks(picks);
+  clearForm();
+  render();
+  showToast("✅ Pick published!");
+}
+
+function saveDraft() {
+  const matchup  = document.getElementById("fMatchup").value.trim();
+  const pick     = document.getElementById("fPick").value.trim();
+  if (!matchup || !pick) { showToast("⚠️ Matchup and Pick are required"); return; }
+  const d = {
+    id: Date.now(),
+    date: document.getElementById("fDate").value,
+    matchup, pick,
+    odds: document.getElementById("fOdds").value.trim(),
+    units: parseFloat(document.getElementById("fUnits").value) || 1,
+    conf: document.getElementById("fConf").value,
+    analysis: document.getElementById("fAnalysis").value.trim()
+  };
+  drafts.unshift(d);
+  saveDrafts(drafts);
+  clearForm();
+  render();
+  showToast("📝 Draft saved!");
+}
+
+function clearForm() {
+  ["fMatchup","fPick","fOdds","fAnalysis"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("fUnits").value = "1";
+  document.getElementById("fConf").value  = "MEDIUM";
+  document.getElementById("fDate").value  = new Date().toISOString().split("T")[0];
+  document.getElementById("aiMatchup").value = "";
+  document.getElementById("aiResult").style.display = "none";
+  document.getElementById("useAiBtn").style.display  = "none";
+  aiPickData = null;
+}
+
+function publishDraft(id) {
+  const draft = drafts.find(d => d.id === id);
+  if (!draft) return;
+  picks.unshift({ ...draft, id: Date.now(), result: "PENDING" });
+  drafts = drafts.filter(d => d.id !== id);
+  savePicks(picks);
+  saveDrafts(drafts);
+  render();
+  showToast("✅ Draft published!");
+}
+
+function deleteDraft(id) {
+  drafts = drafts.filter(d => d.id !== id);
+  saveDrafts(drafts);
+  render();
+  showToast("🗑️ Draft deleted");
+}
+
+function updateResult(id, result) {
+  const pick = picks.find(p => p.id === id);
+  if (pick) { pick.result = result; savePicks(picks); render(); showToast("✅ Result updated!"); }
+}
+
+function deletePick(id) {
+  picks = picks.filter(p => p.id !== id);
+  savePicks(picks);
+  render();
+  showToast("🗑️ Pick deleted");
+}
+
+// ── RENDER ──
+function render() {
+  const wins    = picks.filter(p => p.result === "WIN").length;
+  const losses  = picks.filter(p => p.result === "LOSS").length;
+  const pending = picks.filter(p => p.result === "PENDING");
+  const wr      = (wins + losses) > 0 ? Math.round(wins / (wins + losses) * 100) + "%" : "—";
+
+  document.getElementById("qsTotal").textContent   = picks.length;
+  document.getElementById("qsPending").textContent = pending.length;
+  document.getElementById("qsWins").textContent    = wins;
+  document.getElementById("qsLosses").textContent  = losses;
+  document.getElementById("qsWinRate").textContent = wr;
+  document.getElementById("qsDraft").textContent   = drafts.length;
+  document.getElementById("pendingCount").textContent = pending.length + " pending";
+  document.getElementById("draftCount").textContent   = drafts.length + " drafts";
+
+  // DRAFTS
+  const dl = document.getElementById("draftsList");
+  if (drafts.length === 0) {
+    dl.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No drafts saved.</div>';
+  } else {
+    dl.innerHTML = drafts.map(d => `
+      <div class="pick-item fade-up" style="margin:8px">
+        <div class="pick-item-top">
+          <div>
+            <div class="pick-matchup">${d.matchup}</div>
+            <div class="pick-meta">${d.pick} · ${d.odds} · ${d.units}u · ${d.conf} · ${d.date}</div>
+          </div>
+        </div>
+        ${d.analysis ? `<div class="pick-analysis">"${d.analysis}"</div>` : ""}
+        <div class="pick-actions">
+          <button class="btn btn-success" onclick="publishDraft(${d.id})" style="font-size:12px;padding:6px 14px">✅ Publish</button>
+          <button class="btn btn-danger"  onclick="deleteDraft(${d.id})"  style="font-size:12px;padding:6px 14px">🗑️ Delete</button>
+        </div>
+      </div>`).join("");
+  }
+
+  // PENDING RESULTS
+  const pl = document.getElementById("pendingList");
+  if (pending.length === 0) {
+    pl.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted);font-size:13px">No pending picks to update.</div>';
+  } else {
+    pl.innerHTML = pending.map(p => `
+      <div class="pub-item fade-up">
+        <div class="pub-info">
+          <div class="pub-matchup">${p.matchup}</div>
+          <div class="pub-pick">${p.pick} · ${p.odds} · ${p.conf}</div>
+          <div class="pub-date">${p.date}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-success" onclick="updateResult(${p.id},'WIN')"  style="font-size:11px;padding:5px 12px">✅ Win</button>
+          <button class="btn btn-danger"  onclick="updateResult(${p.id},'LOSS')" style="font-size:11px;padding:5px 12px">❌ Loss</button>
+          <button class="btn btn-ghost"   onclick="updateResult(${p.id},'PUSH')" style="font-size:11px;padding:5px 12px">↩ Push</button>
+          <button class="btn btn-danger"  onclick="deletePick(${p.id})"          style="font-size:11px;padding:5px 12px">🗑️</button>
+        </div>
+      </div>`).join("");
+  }
+
+  exportPicks();
+}
+
+function exportPicks() {
+  const code = JSON.stringify(picks, null, 2);
+  document.getElementById("exportCode").textContent = code;
+  try { navigator.clipboard.writeText(code); } catch(e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+</script>
+</body>
+</html>

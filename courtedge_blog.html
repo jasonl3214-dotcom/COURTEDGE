@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CourtEdge Blog — NBA Betting Tips & Analysis</title>
+<meta name="description" content="Free NBA betting guides, bankroll tips, and AI analysis breakdowns from the CourtEdge team."/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #05080f; --card: #0b0f1a; --card2: #10151f;
+    --electric: #00d4ff; --gold: #ffaa00; --green: #00e59b; --red: #ff4560;
+    --gray: #64748b; --muted: #2d3748; --light: #e2e8f4; --border: rgba(255,255,255,0.06);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--light); font-family: 'Outfit', sans-serif; min-height: 100vh; padding-bottom: 80px; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(5,8,15,0.92); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: #fff; text-decoration: none; }
+  .logo em { color: var(--electric); font-style: normal; }
+  .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+  .nav-link { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--gray); text-decoration: none; padding: 6px 14px; border-radius: 8px; transition: all 0.2s; border: 1px solid transparent; }
+  .nav-link:hover { color: var(--light); background: rgba(255,255,255,0.04); }
+  .nav-link.active { color: var(--electric); border-color: rgba(0,212,255,0.2); background: rgba(0,212,255,0.06); }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 36px 20px; }
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--electric); text-transform: uppercase; margin-bottom: 8px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px,6vw,64px); color: #fff; line-height: 1; margin-bottom: 10px; }
+  .page-title span { color: var(--gold); }
+  .page-sub { font-size: 14px; color: var(--gray); max-width: 560px; line-height: 1.7; margin-bottom: 36px; }
+
+  /* ── FEATURED ── */
+  .featured-post {
+    background: var(--card); border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 20px; padding: 36px; margin-bottom: 40px;
+    cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .featured-post::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--electric), var(--gold));
+  }
+  .featured-post:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); }
+  .featured-badge {
+    display: inline-block; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px;
+    padding: 4px 12px; border-radius: 100px; color: var(--electric);
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); margin-bottom: 16px;
+  }
+  .featured-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px,4vw,44px); color: #fff; line-height: 1.1; margin-bottom: 12px; }
+  .featured-excerpt { font-size: 15px; color: var(--gray); line-height: 1.7; max-width: 680px; margin-bottom: 20px; }
+  .post-meta { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .post-meta-item { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+  .read-more { font-size: 13px; font-weight: 600; color: var(--electric); }
+
+  /* ── POSTS GRID ── */
+  .posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 16px; margin-bottom: 40px; }
+  .post-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 24px; cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column;
+  }
+  .post-card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-2px); }
+  .post-tag {
+    display: inline-block; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px;
+    padding: 3px 10px; border-radius: 100px; border: 1px solid; margin-bottom: 14px;
+  }
+  .tag-strategy { color: var(--green); border-color: rgba(0,229,155,0.3); background: rgba(0,229,155,0.07); }
+  .tag-analysis  { color: var(--electric); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.07); }
+  .tag-guide     { color: var(--gold); border-color: rgba(255,170,0,0.3); background: rgba(255,170,0,0.07); }
+  .tag-tips      { color: var(--red); border-color: rgba(255,69,96,0.25); background: rgba(255,69,96,0.06); }
+  .post-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: #fff; line-height: 1.1; margin-bottom: 10px; }
+  .post-excerpt { font-size: 13px; color: var(--gray); line-height: 1.65; flex: 1; margin-bottom: 16px; }
+  .post-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+  .post-date { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+  .post-read { font-size: 12px; color: var(--electric); font-weight: 600; }
+
+  /* ── ARTICLE VIEW ── */
+  .article-view { display: none; }
+  .article-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1px;
+    color: var(--gray); cursor: pointer; margin-bottom: 28px;
+    background: none; border: none; transition: color 0.2s; padding: 0;
+  }
+  .article-back:hover { color: var(--electric); }
+  .article-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px,6vw,64px); color: #fff; line-height: 1; margin-bottom: 16px; }
+  .article-body { max-width: 720px; }
+  .article-body h2 { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: #fff; margin: 32px 0 12px; }
+  .article-body h3 { font-size: 17px; font-weight: 700; color: #fff; margin: 24px 0 8px; }
+  .article-body p  { font-size: 15px; color: var(--gray); line-height: 1.8; margin-bottom: 16px; }
+  .article-body ul { margin: 0 0 16px 24px; }
+  .article-body ul li { font-size: 15px; color: var(--gray); line-height: 1.7; padding: 3px 0; }
+  .article-body strong { color: var(--light); font-weight: 600; }
+  .article-body .highlight {
+    background: rgba(0,212,255,0.05); border-left: 3px solid var(--electric);
+    border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 20px 0;
+    font-size: 14px; color: var(--light); line-height: 1.7;
+  }
+  .cta-box {
+    background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(255,170,0,0.04));
+    border: 1px solid rgba(0,212,255,0.15); border-radius: 16px; padding: 28px;
+    text-align: center; margin-top: 40px;
+  }
+  .cta-box h3 { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: #fff; margin-bottom: 8px; }
+  .cta-box p { font-size: 14px; color: var(--gray); margin-bottom: 18px; }
+  .cta-btn { background: var(--electric); color: var(--bg); border: none; border-radius: 9px; padding: 12px 28px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .cta-btn:hover { background: #fff; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .fade-up { animation: fadeUp 0.35s ease forwards; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">COURT<em>EDGE</em></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="courtedge_dashboard.html">Picks</a>
+    <a class="nav-link" href="courtedge_picks_history.html">History</a>
+    <a class="nav-link active" href="courtedge_blog.html">Blog</a>
+    <a class="nav-link" href="courtedge_pick_tracker.html">Tracker</a>
+  </div>
+</nav>
+
+<!-- BLOG LIST VIEW -->
+<div id="blogList" class="wrap">
+  <div class="eyebrow">// Knowledge Base</div>
+  <div class="page-title">COURTEDGE <span>BLOG</span></div>
+  <p class="page-sub">Free guides on NBA betting strategy, bankroll management, and how to get more out of AI-powered picks.</p>
+
+  <!-- FEATURED -->
+  <div class="featured-post fade-up" onclick="openArticle('bankroll')">
+    <div class="featured-badge">⭐ FEATURED GUIDE</div>
+    <div class="featured-title">BANKROLL MANAGEMENT:<br/>THE #1 SKILL BETTORS IGNORE</div>
+    <p class="featured-excerpt">Most sports bettors focus entirely on picking winners — but the #1 reason people blow their bankroll isn't bad picks, it's bad bet sizing. Here's the complete guide to managing your bankroll like a professional.</p>
+    <div class="post-meta">
+      <span class="post-meta-item">📅 FEB 15, 2026</span>
+      <span class="post-meta-item">⏱ 6 MIN READ</span>
+      <span class="post-meta-item">📊 STRATEGY</span>
+      <span class="read-more">Read Guide →</span>
+    </div>
+  </div>
+
+  <!-- POSTS GRID -->
+  <div class="posts-grid">
+    <div class="post-card fade-up" onclick="openArticle('spreads')">
+      <div class="post-tag tag-guide">BEGINNER GUIDE</div>
+      <div class="post-title">HOW TO READ NBA SPREADS</div>
+      <p class="post-excerpt">Point spreads confuse a lot of new bettors. This guide breaks down exactly what a spread means, how to read it, and how to decide which side to bet.</p>
+      <div class="post-footer">
+        <span class="post-date">FEB 12, 2026 · 4 MIN</span>
+        <span class="post-read">Read →</span>
+      </div>
+    </div>
+    <div class="post-card fade-up" onclick="openArticle('confidence')">
+      <div class="post-tag tag-analysis">AI ANALYSIS</div>
+      <div class="post-title">WHAT OUR CONFIDENCE RATINGS ACTUALLY MEAN</div>
+      <p class="post-excerpt">HIGH, MEDIUM, LOW — here's exactly how CourtEdge calculates confidence ratings and how you should use them to size your bets.</p>
+      <div class="post-footer">
+        <span class="post-date">FEB 10, 2026 · 3 MIN</span>
+        <span class="post-read">Read →</span>
+      </div>
+    </div>
+    <div class="post-card fade-up" onclick="openArticle('lineshop')">
+      <div class="post-tag tag-strategy">STRATEGY</div>
+      <div class="post-title">LINE SHOPPING: HOW TO ALWAYS GET THE BEST ODDS</div>
+      <p class="post-excerpt">Getting the best line is free money. A bettor who line shops consistently can add 2-3% to their ROI without changing a single pick.</p>
+      <div class="post-footer">
+        <span class="post-date">FEB 8, 2026 · 4 MIN</span>
+        <span class="post-read">Read →</span>
+      </div>
+    </div>
+    <div class="post-card fade-up" onclick="openArticle('homeaway')">
+      <div class="post-tag tag-tips">TIPS</div>
+      <div class="post-title">HOME VS AWAY: WHAT THE DATA ACTUALLY SAYS</div>
+      <p class="post-excerpt">Home court advantage is real — but it's worth far less than most bettors think. The numbers might surprise you.</p>
+      <div class="post-footer">
+        <span class="post-date">FEB 5, 2026 · 3 MIN</span>
+        <span class="post-read">Read →</span>
+      </div>
+    </div>
+    <div class="post-card fade-up" onclick="openArticle('injuries')">
+      <div class="post-tag tag-analysis">ANALYSIS</div>
+      <div class="post-title">HOW INJURIES MOVE NBA LINES</div>
+      <p class="post-excerpt">A star player sitting out can move a line by 5+ points. Here's how to track injury news and act before the books adjust.</p>
+      <div class="post-footer">
+        <span class="post-date">FEB 3, 2026 · 4 MIN</span>
+        <span class="post-read">Read →</span>
+      </div>
+    </div>
+    <div class="post-card fade-up" onclick="openArticle('fade')">
+      <div class="post-tag tag-strategy">STRATEGY</div>
+      <div class="post-title">WHEN TO TRUST THE PICK (AND WHEN TO FADE)</div>
+      <p class="post-excerpt">Not every AI pick is equal. Here's how to look at confidence ratings, line movement, and your own research to decide when to trust a pick vs. pass.</p>
+      <div class="post-footer">
+        <span class="post-date">FEB 1, 2026 · 5 MIN</span>
+        <span class="post-read">Read →</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ARTICLE VIEW -->
+<div id="articleView" class="wrap article-view">
+  <button class="article-back" onclick="closeArticle()">← Back to Blog</button>
+  <div id="articleContent"></div>
+</div>
+
+<script>
+const ARTICLES = {
+  bankroll: {
+    tag: "STRATEGY", title: "BANKROLL MANAGEMENT: THE #1 SKILL BETTORS IGNORE", date: "Feb 15, 2026", readTime: "6 min read",
+    content: `
+      <p>Most sports bettors spend 90% of their time trying to find winners. That makes sense on the surface — you need good picks to make money. But here's the truth: <strong>the #1 reason bettors go broke isn't bad picks. It's bad bet sizing.</strong></p>
+      <div class="highlight">📌 A bettor with a 52% win rate and bad bankroll management will lose money. A bettor with a 50% win rate and great bankroll management can profit long-term. The math doesn't lie.</div>
+      <h2>What Is a Bankroll?</h2>
+      <p>Your bankroll is the total amount of money you've set aside specifically for sports betting. This should be money you can afford to lose — never rent money, bill money, or emergency funds.</p>
+      <p>Once you've set your bankroll, <strong>never add to it from outside money</strong>. If you lose it, you stop. If it grows, you can increase bet sizes proportionally.</p>
+      <h2>The Unit System</h2>
+      <p>The most important concept in bankroll management is the <strong>unit</strong>. A unit is a fixed percentage of your bankroll — typically 1-2%.</p>
+      <ul>
+        <li>If your bankroll is $500, 1 unit = $5</li>
+        <li>If your bankroll is $1,000, 1 unit = $10</li>
+        <li>If your bankroll is $5,000, 1 unit = $50</li>
+      </ul>
+      <p>CourtEdge rates every pick in units (0.5u, 1u, 1.5u). A 1-unit pick means we recommend risking 1% of your bankroll. Never bet more than 3 units on any single pick — no matter how confident you feel.</p>
+      <h2>Why Units Work</h2>
+      <p>Units protect you from yourself. When you're on a hot streak, you want to bet bigger. When you're on a cold streak, you want to chase losses. Units prevent both by keeping your bet size tied to your actual bankroll, not your emotions.</p>
+      <div class="highlight">🔑 Key Rule: Never bet more than 5% of your bankroll on any single game. Even our highest-confidence picks should never exceed this.</div>
+      <h2>The Golden Rules</h2>
+      <ul>
+        <li><strong>Never chase losses.</strong> A bad week is a bad week. Don't double up to get it back.</li>
+        <li><strong>Bet the same units consistently.</strong> Don't go 3 units on a game just because you "feel good" about it.</li>
+        <li><strong>Track everything.</strong> Use the CourtEdge pick tracker to see your actual ROI over time.</li>
+        <li><strong>Only bet HIGH confidence picks at full unit size.</strong> Reduce to 0.5u on MEDIUM and skip LOW confidence games.</li>
+      </ul>
+      <h2>The Bottom Line</h2>
+      <p>Good bankroll management won't make you rich overnight, but it will keep you in the game long enough for your edge to materialize. Sports betting is a marathon, not a sprint.</p>
+    `
+  },
+  spreads: {
+    tag: "BEGINNER GUIDE", title: "HOW TO READ NBA SPREADS", date: "Feb 12, 2026", readTime: "4 min read",
+    content: `
+      <p>If you're new to sports betting, point spreads can be confusing. Let's break it down simply.</p>
+      <h2>What Is a Point Spread?</h2>
+      <p>A point spread is a number set by sportsbooks to level the playing field between two uneven teams. The favorite gives points; the underdog gets points.</p>
+      <div class="highlight">Example: Boston Celtics -5.5 vs. Brooklyn Nets +5.5<br/><strong>BOS -5.5</strong> means Boston must win by 6 or more for a BOS bet to win.<br/><strong>BKN +5.5</strong> means Brooklyn just needs to lose by 5 or less (or win outright).</div>
+      <h2>How Does the Juice Work?</h2>
+      <p>The juice (or vig) is the sportsbook's cut. Most standard spread bets are listed at <strong>-110</strong>, meaning you risk $110 to win $100. This built-in edge is how books make money.</p>
+      <h2>What Does CourtEdge Look For?</h2>
+      <p>Our AI looks for situations where the market spread doesn't fully reflect a team's true edge. Common spots include teams on back-to-backs, injury-hit opponents, and road favorites who are being undervalued.</p>
+      <h2>Quick Reference</h2>
+      <ul>
+        <li>Negative number (-5.5) = favorite, must win by more than that number</li>
+        <li>Positive number (+5.5) = underdog, can lose by up to that number</li>
+        <li>If the final margin exactly hits the spread number = push (bet returned)</li>
+      </ul>
+    `
+  },
+  confidence: {
+    tag: "AI ANALYSIS", title: "WHAT OUR CONFIDENCE RATINGS ACTUALLY MEAN", date: "Feb 10, 2026", readTime: "3 min read",
+    content: `
+      <p>Every pick on CourtEdge comes with a confidence rating: <strong>HIGH</strong>, <strong>MEDIUM</strong>, or <strong>LOW</strong>. Here's exactly how they work and how you should use them.</p>
+      <h2>How We Calculate Confidence</h2>
+      <p>Our AI calculates the implied win probability from current moneyline odds. The further that probability is from 50/50, the more the market favors one side — and the more confident we are.</p>
+      <ul>
+        <li><strong>HIGH</strong> — Implied probability 18%+ away from 50/50. Strong market consensus.</li>
+        <li><strong>MEDIUM</strong> — Implied probability 9-18% away from 50/50. Moderate edge.</li>
+        <li><strong>LOW</strong> — Near coin-flip odds. Lean only, not a strong play.</li>
+      </ul>
+      <h2>How to Bet Each Rating</h2>
+      <div class="highlight">
+        🟢 <strong>HIGH</strong> → Bet 1-1.5 units<br/>
+        🟡 <strong>MEDIUM</strong> → Bet 0.5-1 unit<br/>
+        🔴 <strong>LOW</strong> → Consider skipping or 0.5 units max
+      </div>
+      <p>The biggest mistake bettors make is treating all picks equally. If you bet 1 unit on every pick regardless of confidence, you're leaving money on the table on your best plays and over-betting your weakest ones.</p>
+    `
+  },
+  lineshop: {
+    tag: "STRATEGY", title: "LINE SHOPPING: HOW TO ALWAYS GET THE BEST ODDS", date: "Feb 8, 2026", readTime: "4 min read",
+    content: `
+      <p>Line shopping is simply comparing odds across multiple sportsbooks to find the best number before placing your bet. It takes 60 seconds and can add 2-3% to your long-term ROI for free.</p>
+      <h2>Why Lines Differ Between Books</h2>
+      <p>Every sportsbook sets their own lines. They adjust based on where action is coming in, their own models, and competitive positioning. A game might be -3.5 at DraftKings and -3 at FanDuel — that half-point matters more than you think.</p>
+      <div class="highlight">📌 Getting +3 instead of +2.5 means you win pushes that would have been losses. Over 100 bets, this adds up to multiple extra units of profit.</div>
+      <h2>Which Books to Check</h2>
+      <p>At minimum, have accounts at <strong>DraftKings, FanDuel, and BetMGM</strong>. Each offers different sign-up bonuses and often has the best lines on different games.</p>
+      <h2>CourtEdge Helps</h2>
+      <p>The CourtEdge picks dashboard shows odds from multiple books side by side. Always glance at the line comparison table before placing a bet to make sure you're getting the best number available.</p>
+    `
+  },
+  homeaway: {
+    tag: "TIPS", title: "HOME VS AWAY: WHAT THE DATA ACTUALLY SAYS", date: "Feb 5, 2026", readTime: "3 min read",
+    content: `
+      <p>Home court advantage is real — but how much is it actually worth?</p>
+      <h2>The Data</h2>
+      <p>In recent NBA seasons, home teams win approximately <strong>57-59%</strong> of games. That sounds significant, but sportsbooks already price this in. The edge against the spread for home teams is much closer to 50%.</p>
+      <div class="highlight">The books are not naive. Home court is already baked into every spread. Don't blindly bet home teams just because they're at home.</div>
+      <h2>When Home Court Matters More</h2>
+      <ul>
+        <li>Back-to-back situations for the road team</li>
+        <li>Teams with passionate fan bases (Denver, Boston, Indiana)</li>
+        <li>Playoff implications where crowd energy peaks</li>
+        <li>Teams with strong home/away splits (check the season stats)</li>
+      </ul>
+      <h2>The Takeaway</h2>
+      <p>Don't bet a team just because they're home. But do factor home court in as one of several signals — especially when combined with rest advantages and momentum.</p>
+    `
+  },
+  injuries: {
+    tag: "ANALYSIS", title: "HOW INJURIES MOVE NBA LINES", date: "Feb 3, 2026", readTime: "4 min read",
+    content: `
+      <p>Injury news is the single fastest way lines move in the NBA. A star player listed as doubtful can shift a spread by 4-6 points within minutes of the report dropping.</p>
+      <h2>How to Use Injury News</h2>
+      <p>The key is timing. If you can act on injury news <strong>before the books adjust</strong>, you get stale lines with massive value. This is why CourtEdge monitors injury reports in real time.</p>
+      <div class="highlight">⚡ Pro tip: Follow beat reporters on Twitter for your target teams. They break injury news before it shows up on official reports.</div>
+      <h2>Which Injuries Matter Most</h2>
+      <ul>
+        <li><strong>Star players</strong> (top 2 on team usage) — huge line movement</li>
+        <li><strong>Starting center out</strong> — impacts total points significantly</li>
+        <li><strong>Multiple starters out</strong> — can swing a line 8-10 points</li>
+        <li><strong>Role players</strong> — minimal line movement, often overreacted to</li>
+      </ul>
+      <h2>The Reverse Play</h2>
+      <p>Sometimes a key player is reported as questionable but plays. If the line moved 4 points on injury news and the player is now confirmed active, the adjusted line represents value on the injured team's side.</p>
+    `
+  },
+  fade: {
+    tag: "STRATEGY", title: "WHEN TO TRUST THE PICK (AND WHEN TO FADE)", date: "Feb 1, 2026", readTime: "5 min read",
+    content: `
+      <p>CourtEdge gives you AI-generated picks with reasoning. But you're not a robot — you have context, knowledge, and intuition too. Here's how to decide when to follow a pick and when to pass.</p>
+      <h2>Trust the Pick When...</h2>
+      <ul>
+        <li>Confidence is HIGH and the reasoning makes sense to you</li>
+        <li>Line movement is going the same direction as the pick (sharps agree)</li>
+        <li>You have no specific knowledge that contradicts the analysis</li>
+        <li>The pick fits your bankroll management rules</li>
+      </ul>
+      <h2>Consider Fading When...</h2>
+      <ul>
+        <li>You have injury information the AI may not have picked up yet</li>
+        <li>The line has moved significantly against the pick since it was generated</li>
+        <li>Confidence is LOW — these are lean plays, not locks</li>
+        <li>You'd be betting a team you know has chemistry issues or travel problems</li>
+      </ul>
+      <div class="highlight">🔑 The pick is a starting point, not a command. Use CourtEdge analysis as the foundation, then layer in your own research on top.</div>
+      <h2>The Most Important Rule</h2>
+      <p>If you don't understand why a pick was made, don't bet it. Read the analysis, make sure it makes sense, and only place the bet when you can articulate the reason yourself. Blind following leads to blind losses.</p>
+    `
+  }
+};
+
+function openArticle(key) {
+  const art = ARTICLES[key];
+  if (!art) return;
+  document.getElementById("blogList").style.display = "none";
+  const view = document.getElementById("articleView");
+  view.style.display = "block";
+  document.getElementById("articleContent").innerHTML = `
+    <div style="margin-bottom:12px">
+      <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--electric);text-transform:uppercase">${art.tag}</span>
+    </div>
+    <div class="article-title fade-up">${art.title}</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px">
+      <span>📅 ${art.date}</span>
+      <span>⏱ ${art.readTime}</span>
+      <span>✍️ CourtEdge Team</span>
+    </div>
+    <div class="article-body fade-up">${art.content}
+      <div class="cta-box">
+        <h3>READY TO PUT THIS INTO PRACTICE?</h3>
+        <p>Get CourtEdge AI picks delivered to your inbox — free to start.</p>
+        <button class="cta-btn" onclick="window.location.href='index.html'">Get Free Picks →</button>
+      </div>
+    </div>`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeArticle() {
+  document.getElementById("articleView").style.display = "none";
+  document.getElementById("blogList").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+</body>
+</html>

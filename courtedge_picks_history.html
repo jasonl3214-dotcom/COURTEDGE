@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CourtEdge — Pick History</title>
+<meta name="description" content="Full transparent pick history for CourtEdge NBA AI picks. Every win and loss posted publicly."/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #05080f; --card: #0b0f1a; --card2: #10151f; --surface: #161d2c;
+    --electric: #00d4ff; --gold: #ffaa00; --green: #00e59b; --red: #ff4560;
+    --gray: #64748b; --muted: #2d3748; --light: #e2e8f4; --border: rgba(255,255,255,0.06);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--light); font-family: 'Outfit', sans-serif; min-height: 100vh; padding-bottom: 80px; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(5,8,15,0.92); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: #fff; text-decoration: none; }
+  .logo em { color: var(--electric); font-style: normal; }
+  .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+  .nav-link {
+    font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
+    color: var(--gray); text-decoration: none; padding: 6px 14px; border-radius: 8px;
+    transition: all 0.2s; border: 1px solid transparent;
+  }
+  .nav-link:hover { color: var(--light); background: rgba(255,255,255,0.04); }
+  .nav-link.active { color: var(--electric); border-color: rgba(0,212,255,0.2); background: rgba(0,212,255,0.06); }
+
+  /* ── WRAP ── */
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 36px 20px; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 36px; }
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--electric); text-transform: uppercase; margin-bottom: 8px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px,6vw,64px); color: #fff; line-height: 1; margin-bottom: 10px; }
+  .page-title span { color: var(--gold); }
+  .page-sub { font-size: 14px; color: var(--gray); max-width: 560px; line-height: 1.7; }
+
+  /* ── STATS ROW ── */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 32px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; border-radius:14px 14px 0 0; }
+  .stat-card.blue::before  { background: var(--electric); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.red::before   { background: var(--red); }
+  .stat-card.gold::before  { background: var(--gold); }
+  .stat-card.purple::before{ background: #a855f7; }
+  .stat-label { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; margin-bottom:8px; }
+  .stat-value { font-family:'Bebas Neue',sans-serif; font-size:38px; line-height:1; color:#fff; }
+  .stat-value.green  { color: var(--green); }
+  .stat-value.red    { color: var(--red); }
+  .stat-value.gold   { color: var(--gold); }
+  .stat-value.blue   { color: var(--electric); }
+  .stat-value.purple { color: #a855f7; }
+  .stat-sub { font-size:11px; color:var(--gray); margin-top:3px; font-family:'DM Mono',monospace; }
+
+  /* ── WIN RATE BAR ── */
+  .wr-wrap { margin-bottom: 28px; }
+  .wr-labels { display:flex; justify-content:space-between; font-family:'DM Mono',monospace; font-size:10px; color:var(--gray); margin-bottom:6px; }
+  .wr-bar { height:5px; background:var(--muted); border-radius:10px; overflow:hidden; }
+  .wr-fill { height:100%; border-radius:10px; background:linear-gradient(90deg,var(--green),#00ffcc); transition:width 0.8s ease; }
+
+  /* ── CONTROLS ── */
+  .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:20px; }
+  .filter-group { display:flex; gap:6px; flex-wrap:wrap; }
+  .filter-btn {
+    font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px;
+    padding:6px 14px; border-radius:100px; border:1px solid var(--border);
+    background:transparent; color:var(--gray); cursor:pointer; transition:all 0.2s;
+  }
+  .filter-btn:hover { color:var(--light); border-color:rgba(255,255,255,0.15); }
+  .filter-btn.active { background:rgba(0,212,255,0.1); border-color:var(--electric); color:var(--electric); }
+  .search-input {
+    background:var(--card); border:1px solid var(--border); border-radius:9px;
+    padding:8px 14px; color:var(--light); font-family:'Outfit',sans-serif; font-size:13px;
+    outline:none; transition:border-color 0.2s; min-width:200px;
+  }
+  .search-input:focus { border-color:var(--electric); }
+  .search-input::placeholder { color:var(--muted); }
+  .sort-select {
+    background:var(--card); border:1px solid var(--border); border-radius:9px;
+    padding:8px 14px; color:var(--light); font-family:'DM Mono',monospace; font-size:10px;
+    letter-spacing:1px; outline:none; cursor:pointer;
+  }
+
+  /* ── PICKS TABLE ── */
+  .table-wrap { background:var(--card); border:1px solid var(--border); border-radius:18px; overflow:hidden; }
+  .table-header { padding:16px 22px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .table-title { font-family:'Bebas Neue',sans-serif; font-size:18px; color:#fff; }
+  .table-count { font-family:'DM Mono',monospace; font-size:10px; color:var(--gray); letter-spacing:1px; }
+  .table-scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; min-width:640px; }
+  thead th {
+    font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px; color:var(--gray);
+    text-transform:uppercase; padding:12px 16px; text-align:left; border-bottom:1px solid var(--border);
+    cursor:pointer; white-space:nowrap; user-select:none;
+  }
+  thead th:hover { color:var(--light); }
+  thead th.sorted { color:var(--electric); }
+  tbody td { padding:13px 16px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:none; }
+  tbody tr { transition:background 0.15s; }
+  tbody tr:hover td { background:rgba(255,255,255,0.02); }
+
+  .badge {
+    display:inline-block; font-family:'DM Mono',monospace; font-size:9px; letter-spacing:1px;
+    padding:3px 10px; border-radius:100px; border:1px solid; text-transform:uppercase; white-space:nowrap;
+  }
+  .badge-win     { color:var(--green); border-color:rgba(0,229,155,0.35); background:rgba(0,229,155,0.08); }
+  .badge-loss    { color:var(--red);   border-color:rgba(255,69,96,0.3);  background:rgba(255,69,96,0.07); }
+  .badge-push    { color:var(--gold);  border-color:rgba(255,170,0,0.35); background:rgba(255,170,0,0.08); }
+  .badge-pending { color:var(--electric); border-color:rgba(0,212,255,0.3); background:rgba(0,212,255,0.07); }
+
+  .conf-pip { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .conf-pip.HIGH   { background:var(--green); box-shadow:0 0 6px var(--green); }
+  .conf-pip.MEDIUM { background:var(--gold); }
+  .conf-pip.LOW    { background:var(--red); }
+
+  .pl-pos { color:var(--green); font-family:'DM Mono',monospace; font-size:12px; font-weight:600; }
+  .pl-neg { color:var(--red);   font-family:'DM Mono',monospace; font-size:12px; font-weight:600; }
+  .pl-neu { color:var(--gray);  font-family:'DM Mono',monospace; font-size:12px; }
+
+  /* ── EMPTY ── */
+  .empty-state { text-align:center; padding:60px 20px; color:var(--muted); }
+  .empty-state h3 { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--gray); margin-bottom:8px; }
+  .empty-state p { font-size:13px; line-height:1.6; }
+
+  /* ── PAGINATION ── */
+  .pagination { display:flex; justify-content:center; gap:6px; padding:20px; border-top:1px solid var(--border); flex-wrap:wrap; }
+  .page-btn {
+    font-family:'DM Mono',monospace; font-size:11px; min-width:36px; height:36px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:8px; border:1px solid var(--border); background:transparent;
+    color:var(--gray); cursor:pointer; transition:all 0.2s; padding:0 10px;
+  }
+  .page-btn:hover { color:var(--light); border-color:rgba(255,255,255,0.15); }
+  .page-btn.active { background:rgba(0,212,255,0.1); border-color:var(--electric); color:var(--electric); }
+  .page-btn:disabled { opacity:0.3; cursor:not-allowed; }
+
+  /* ── DISCLAIMER ── */
+  .disclaimer {
+    background:rgba(255,170,0,0.05); border:1px solid rgba(255,170,0,0.15);
+    border-radius:12px; padding:14px 20px; font-size:11px; color:var(--muted);
+    line-height:1.6; text-align:center; margin-top:24px;
+  }
+  .disclaimer strong { color:var(--gold); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .fade-up { animation:fadeUp 0.3s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="index.html">COURT<em>EDGE</em></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="courtedge_dashboard.html">Picks</a>
+    <a class="nav-link active" href="courtedge_picks_history.html">History</a>
+    <a class="nav-link" href="courtedge_blog.html">Blog</a>
+    <a class="nav-link" href="courtedge_pick_tracker.html">Tracker</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="eyebrow">// Full Transparency</div>
+    <div class="page-title">PICK <span>HISTORY</span></div>
+    <p class="page-sub">Every pick we've ever posted — wins, losses, and pushes. No cherry-picking. No hiding bad weeks. This is the full record.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card blue">
+      <div class="stat-label">Total Picks</div>
+      <div class="stat-value blue" id="sTotal">0</div>
+      <div class="stat-sub">all time</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Wins</div>
+      <div class="stat-value green" id="sWins">0</div>
+      <div class="stat-sub">picks won</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Losses</div>
+      <div class="stat-value red" id="sLosses">0</div>
+      <div class="stat-sub">picks lost</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Win Rate</div>
+      <div class="stat-value gold" id="sWinRate">—</div>
+      <div class="stat-sub">settled picks</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Units P/L</div>
+      <div class="stat-value purple" id="sUnits">+0.0</div>
+      <div class="stat-sub">net units</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">ROI</div>
+      <div class="stat-value green" id="sROI">—</div>
+      <div class="stat-sub">return on investment</div>
+    </div>
+  </div>
+
+  <!-- WIN RATE BAR -->
+  <div class="wr-wrap">
+    <div class="wr-labels">
+      <span>WIN RATE</span>
+      <span id="wrLabel">0 W — 0 L — 0 P</span>
+    </div>
+    <div class="wr-bar"><div class="wr-fill" id="wrFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="filter-group">
+      <button class="filter-btn active" data-filter="ALL"     onclick="setFilter(this)">All</button>
+      <button class="filter-btn"        data-filter="WIN"     onclick="setFilter(this)">Wins</button>
+      <button class="filter-btn"        data-filter="LOSS"    onclick="setFilter(this)">Losses</button>
+      <button class="filter-btn"        data-filter="PUSH"    onclick="setFilter(this)">Pushes</button>
+      <button class="filter-btn"        data-filter="PENDING" onclick="setFilter(this)">Pending</button>
+      <button class="filter-btn"        data-filter="HIGH"    onclick="setFilter(this)">High Conf</button>
+    </div>
+    <input class="search-input" id="searchInput" placeholder="Search matchup or pick..." oninput="renderTable()"/>
+    <select class="sort-select" id="sortSelect" onchange="renderTable()">
+      <option value="date-desc">Newest First</option>
+      <option value="date-asc">Oldest First</option>
+      <option value="conf">By Confidence</option>
+      <option value="pl">By P/L</option>
+    </select>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="table-title">ALL PICKS</div>
+      <div class="table-count" id="tableCount">0 picks</div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Matchup</th>
+            <th>Pick</th>
+            <th>Odds</th>
+            <th>Units</th>
+            <th>Conf</th>
+            <th>Result</th>
+            <th>P/L</th>
+            <th>Analysis</th>
+          </tr>
+        </thead>
+        <tbody id="picksBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none">
+        <h3>No Picks Found</h3>
+        <p>No picks match your current filter. Try a different filter or search term.</p>
+      </div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>⚠️ For Entertainment & Educational Purposes Only</strong><br/>
+    CourtEdge picks are AI-generated analysis and should not be considered gambling advice. Win rate and ROI shown are historical — past performance does not guarantee future results. Always bet responsibly.
+  </div>
+
+</div>
+
+<script>
+// ── PICKS DATA ── 
+// This is your public picks database. Add picks here after you approve them in the admin panel.
+// Format: { id, date, matchup, pick, odds, units, conf, result, analysis }
+const PICKS = [
+  {
+    id: 1,
+    date: "2026-02-20",
+    matchup: "DET @ NYK",
+    pick: "DET +1.5",
+    odds: "-110",
+    units: 1.5,
+    conf: "HIGH",
+    result: "PENDING",
+    analysis: "Detroit is the #1 team in the East (40-13) catching points as a road underdog. Sharp money loves this spot — elite team getting value on the road."
+  },
+  {
+    id: 2,
+    date: "2026-02-20",
+    matchup: "CLE vs BKN",
+    pick: "CLE -12.5",
+    odds: "-110",
+    units: 1,
+    conf: "HIGH",
+    result: "PENDING",
+    analysis: "Cleveland (34-21) faces Brooklyn (15-38). 86.4% win probability. One of the most lopsided matchups of the season."
+  },
+  {
+    id: 3,
+    date: "2026-02-20",
+    matchup: "PHI vs ATL",
+    pick: "PHI -4.5",
+    odds: "-110",
+    units: 1,
+    conf: "HIGH",
+    result: "PENDING",
+    analysis: "Philadelphia holds strong home-court advantage. Atlanta has been inconsistent on the road at .464 overall win rate."
+  },
+  {
+    id: 4,
+    date: "2026-02-20",
+    matchup: "HOU @ CHA",
+    pick: "HOU -1.5",
+    odds: "-110",
+    units: 0.5,
+    conf: "MEDIUM",
+    result: "PENDING",
+    analysis: "Houston (33-20) coming in as a slight road favorite. 55/45 split — lean Houston but keep sizing small."
+  },
+  {
+    id: 5,
+    date: "2026-02-20",
+    matchup: "IND @ WAS",
+    pick: "IND -2.5",
+    odds: "-110",
+    units: 0.5,
+    conf: "MEDIUM",
+    result: "PENDING",
+    analysis: "Both teams struggling but Indiana gets the slight edge on the road. High-scoring total worth monitoring."
+  }
+];
+
+const PER_PAGE = 15;
+let currentFilter = "ALL";
+let currentPage = 1;
+let expandedRow = null;
+
+// ── STATS ──
+function calcStats(data) {
+  const settled = data.filter(p => p.result !== "PENDING");
+  const wins    = data.filter(p => p.result === "WIN");
+  const losses  = data.filter(p => p.result === "LOSS");
+  const pushes  = data.filter(p => p.result === "PUSH");
+  const winRate = (wins.length + losses.length) > 0 ? (wins.length / (wins.length + losses.length) * 100) : 0;
+
+  let units = 0;
+  data.forEach(p => {
+    if (p.result === "WIN") {
+      const o = parseInt(p.odds) || -110;
+      units += o > 0 ? p.units * (o/100) : p.units * (100/Math.abs(o));
+    } else if (p.result === "LOSS") {
+      units -= p.units;
+    }
+  });
+
+  const risked = data.filter(p => p.result === "WIN" || p.result === "LOSS").reduce((s,p) => s+p.units, 0);
+  const roi = risked > 0 ? (units / risked * 100) : 0;
+
+  return { total: data.length, wins: wins.length, losses: losses.length, pushes: pushes.length, winRate, units, roi, settled: settled.length };
+}
+
+function pickPL(p) {
+  if (p.result === "WIN") {
+    const o = parseInt(p.odds) || -110;
+    return o > 0 ? +(p.units * (o/100)).toFixed(2) : +(p.units * (100/Math.abs(o))).toFixed(2);
+  }
+  if (p.result === "LOSS") return -p.units;
+  return 0;
+}
+
+// ── FILTER & SORT ──
+function getFiltered() {
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const sort   = document.getElementById("sortSelect").value;
+
+  let data = PICKS.filter(p => {
+    const matchFilter =
+      currentFilter === "ALL"     ? true :
+      currentFilter === "HIGH"    ? p.conf === "HIGH" :
+      p.result === currentFilter;
+    const matchSearch = !search || p.matchup.toLowerCase().includes(search) || p.pick.toLowerCase().includes(search);
+    return matchFilter && matchSearch;
+  });
+
+  if (sort === "date-desc") data.sort((a,b) => new Date(b.date) - new Date(a.date));
+  if (sort === "date-asc")  data.sort((a,b) => new Date(a.date) - new Date(b.date));
+  if (sort === "conf")      data.sort((a,b) => ["HIGH","MEDIUM","LOW"].indexOf(a.conf) - ["HIGH","MEDIUM","LOW"].indexOf(b.conf));
+  if (sort === "pl")        data.sort((a,b) => pickPL(b) - pickPL(a));
+
+  return data;
+}
+
+// ── RENDER ──
+function renderStats() {
+  const s = calcStats(PICKS);
+  document.getElementById("sTotal").textContent   = s.total;
+  document.getElementById("sWins").textContent    = s.wins;
+  document.getElementById("sLosses").textContent  = s.losses;
+  document.getElementById("sWinRate").textContent = s.settled > 0 ? Math.round(s.winRate) + "%" : "—";
+  const unitsEl = document.getElementById("sUnits");
+  unitsEl.textContent   = (s.units >= 0 ? "+" : "") + s.units.toFixed(1);
+  unitsEl.className     = "stat-value " + (s.units >= 0 ? "green" : "red");
+  const roiEl = document.getElementById("sROI");
+  roiEl.textContent = s.settled > 0 ? (s.roi >= 0 ? "+" : "") + Math.round(s.roi) + "%" : "—";
+  roiEl.className   = "stat-value " + (s.roi >= 0 ? "green" : "red");
+  const wr = (s.wins + s.losses) > 0 ? Math.round(s.winRate) : 0;
+  document.getElementById("wrFill").style.width  = wr + "%";
+  document.getElementById("wrLabel").textContent = `${s.wins} W — ${s.losses} L — ${s.pushes} P`;
+}
+
+function renderTable() {
+  const filtered = getFiltered();
+  const total = filtered.length;
+  const pages = Math.ceil(total / PER_PAGE);
+  if (currentPage > pages) currentPage = 1;
+  const slice = filtered.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+
+  document.getElementById("tableCount").textContent = `${total} pick${total !== 1 ? "s" : ""}`;
+
+  const tbody = document.getElementById("picksBody");
+  const empty = document.getElementById("emptyState");
+
+  if (slice.length === 0) {
+    tbody.innerHTML = "";
+    empty.style.display = "block";
+    document.getElementById("pagination").innerHTML = "";
+    return;
+  }
+  empty.style.display = "none";
+
+  tbody.innerHTML = slice.map(p => {
+    const pl   = pickPL(p);
+    const plStr  = p.result === "PENDING" ? "—" : p.result === "PUSH" ? "+0.0u" : (pl >= 0 ? "+" : "") + pl.toFixed(1) + "u";
+    const plClass = p.result === "PENDING" ? "pl-neu" : p.result === "PUSH" ? "pl-neu" : pl >= 0 ? "pl-pos" : "pl-neg";
+    const dateStr = new Date(p.date + "T12:00:00").toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" });
+
+    return `
+      <tr class="fade-up" style="cursor:pointer" onclick="toggleAnalysis(${p.id}, this)">
+        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gray);white-space:nowrap">${dateStr}</td>
+        <td style="font-weight:600;white-space:nowrap">${p.matchup}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--electric)">${p.pick}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gray)">${p.odds}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${p.units}u</td>
+        <td><span class="conf-pip ${p.conf}"></span>${p.conf}</td>
+        <td><span class="badge badge-${p.result.toLowerCase()}">${p.result}</span></td>
+        <td class="${plClass}">${plStr}</td>
+        <td style="font-size:11px;color:var(--muted)">▼ click</td>
+      </tr>
+      <tr id="analysis-${p.id}" style="display:none">
+        <td colspan="9" style="padding:0 16px 16px;background:rgba(0,212,255,0.02);">
+          <div style="border-left:3px solid var(--electric);padding:12px 16px;background:var(--card2);border-radius:0 10px 10px 0;font-size:13px;color:var(--light);line-height:1.7;margin-top:4px">
+            <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--electric);text-transform:uppercase;display:block;margin-bottom:6px">AI Analysis</span>
+            ${p.analysis}
+          </div>
+        </td>
+      </tr>`;
+  }).join("");
+
+  renderPagination(pages);
+}
+
+function toggleAnalysis(id, row) {
+  const el = document.getElementById("analysis-" + id);
+  if (!el) return;
+  const isOpen = el.style.display !== "none";
+  // Close all
+  document.querySelectorAll('[id^="analysis-"]').forEach(e => e.style.display = "none");
+  document.querySelectorAll("tbody tr").forEach(r => r.querySelector("td:last-child") && (r.querySelector("td:last-child").textContent = "▼ click"));
+  if (!isOpen) {
+    el.style.display = "table-row";
+    const lastCell = row.querySelector("td:last-child");
+    if (lastCell) lastCell.textContent = "▲ close";
+  }
+}
+
+function renderPagination(pages) {
+  const pg = document.getElementById("pagination");
+  if (pages <= 1) { pg.innerHTML = ""; return; }
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?"disabled":""}>←</button>`;
+  for (let i=1; i<=pages; i++) {
+    html += `<button class="page-btn ${i===currentPage?"active":""}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?"disabled":""}>→</button>`;
+  pg.innerHTML = html;
+}
+
+function goPage(n) { currentPage = n; renderTable(); window.scrollTo({top:0,behavior:"smooth"}); }
+
+function setFilter(btn) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentFilter = btn.dataset.filter;
+  currentPage = 1;
+  renderTable();
+}
+
+// ── INIT ──
+renderStats();
+renderTable();
+</script>
+</body>
+</html>
